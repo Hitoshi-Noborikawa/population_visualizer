@@ -61,6 +61,15 @@
         <td><%= number_with_delimiter(@statistic.households) %></td>
       </tr>
     </table>
-    <%= link_to "一覧に戻る", townblock_statistics_path(request.query_parameters.except(:id)), class: "btn btn-outline-secondary mt-3" %>
+    <div class="mb-3">
+      <%= link_to "一覧に戻る", townblock_statistics_path(request.query_parameters.except(:id)), class: "btn btn-outline-secondary mt-3" %>
+    </div>
+
+    <% @comments = @statistic.comments.order(created_at: :desc) %>
+    <%= render partial: "comments/comments", locals: {
+          comments:         @comments,
+          commentable_type: "TownblockStatistic",
+          commentable_id:   @statistic.id
+        } %>
   </div>
 </div>
