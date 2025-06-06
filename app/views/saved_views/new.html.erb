@@ -1,0 +1,28 @@
+<div class="row mb-4">
+  <div class="col">
+    <h2>新しい検索条件を保存</h2>
+    <p class="text-muted">現在の絞り込み条件を名前をつけて保存します。</p>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <%= form_with model: @saved_view, url: saved_views_path, local: true do |f| %>
+      <%= f.hidden_field :filters, value: @filters %>
+
+      <div class="mb-3">
+        <%= f.label :name, "ビュー名", class: "form-label" %>
+        <%= f.text_field :name, class: "form-control", required: true, placeholder: "例：北海道_合計人口2020" %>
+      </div>
+      <div class="mb-3">
+        <%= f.label :filters, "（保存する絞り込み条件）", class: "form-label" %>
+        <%# JSON 文字列をそのまま textarea に表示しておく（編集不要であれば readonly でも可） %>
+        <%= f.text_area :filters, value: @filters,  class: "form-control", rows: 4, readonly: true %>
+      </div>
+      <div class="d-flex">
+        <%= f.submit "保存", class: "btn btn-primary me-2" %>
+        <%= link_to "キャンセル", saved_views_path, class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

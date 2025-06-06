@@ -20,6 +20,15 @@
   </div>
 </div>
 
+<div class="d-flex justify-content-end gap-3 mb-2">
+  <div>
+    <%= link_to "保存されている絞り込み", saved_views_path, class: "btn btn-link" %>
+  </div>
+  <div>
+    <%= link_to "この絞り込みを保存", new_saved_view_path(request.query_parameters), class: "btn btn-outline-primary" %>
+  </div>
+</div>
+
 <div class="card mb-4">
   <div class="card-body">
     <%= form_with url: townblock_statistics_path, method: :get, local: true, class: "row g-3" do |f| %>

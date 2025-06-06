@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_06_06_055928) do
+ActiveRecord::Schema[8.0].define(version: 2025_06_06_062743) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -60,6 +60,14 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_06_055928) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_prefectures_on_code"
+  end
+
+  create_table "saved_views", force: :cascade do |t|
+    t.string "name"
+    t.text "filters"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_saved_views_on_name", unique: true
   end
 
   create_table "survey_statistics", force: :cascade do |t|
