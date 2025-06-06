@@ -10,9 +10,17 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_06_05_170524) do
+ActiveRecord::Schema[8.0].define(version: 2025_06_06_014534) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "categories", force: :cascade do |t|
+    t.string "name"
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_categories_on_name"
+  end
 
   create_table "cities", force: :cascade do |t|
     t.string "code"
@@ -24,12 +32,62 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_05_170524) do
     t.index ["prefecture_id"], name: "index_cities_on_prefecture_id"
   end
 
+  create_table "items", force: :cascade do |t|
+    t.bigint "survey_id", null: false
+    t.string "name"
+    t.string "data_column"
+    t.integer "display_order"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_items_on_name"
+    t.index ["survey_id"], name: "index_items_on_survey_id"
+  end
+
   create_table "prefectures", force: :cascade do |t|
     t.string "code"
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_prefectures_on_code"
+  end
+
+  create_table "survey_statistics", force: :cascade do |t|
+    t.bigint "survey_id", null: false
+    t.bigint "item_id", null: false
+    t.bigint "townblock_statistic_id", null: false
+    t.integer "rank"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_id"], name: "index_survey_statistics_on_item_id"
+    t.index ["survey_id"], name: "index_survey_statistics_on_survey_id"
+    t.index ["townblock_statistic_id"], name: "index_survey_statistics_on_townblock_statistic_id"
+  end
+
+  create_table "survey_tags", force: :cascade do |t|
+    t.bigint "survey_id", null: false
+    t.bigint "tag_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["survey_id"], name: "index_survey_tags_on_survey_id"
+    t.index ["tag_id"], name: "index_survey_tags_on_tag_id"
+  end
+
+  create_table "surveys", force: :cascade do |t|
+    t.string "title"
+    t.text "description"
+    t.bigint "category_id", null: false
+    t.boolean "active"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_surveys_on_category_id"
+    t.index ["title"], name: "index_surveys_on_title"
+  end
+
+  create_table "tags", force: :cascade do |t|
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_tags_on_name"
   end
 
   create_table "townblock_statistics", force: :cascade do |t|
@@ -56,6 +114,13 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_05_170524) do
   end
 
   add_foreign_key "cities", "prefectures"
+  add_foreign_key "items", "surveys"
+  add_foreign_key "survey_statistics", "items"
+  add_foreign_key "survey_statistics", "surveys"
+  add_foreign_key "survey_statistics", "townblock_statistics"
+  add_foreign_key "survey_tags", "surveys"
+  add_foreign_key "survey_tags", "tags"
+  add_foreign_key "surveys", "categories"
   add_foreign_key "townblock_statistics", "townblocks"
   add_foreign_key "townblocks", "cities"
 end

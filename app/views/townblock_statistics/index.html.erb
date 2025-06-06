@@ -1,58 +1,122 @@
-<h2 class="mb-4">町丁・字別統計データ一覧</h2>
-
-<%= form_with(url: townblock_statistics_path, method: :get, local: true, class: "row g-3 mb-4") do |f| %>
-  <div class="col-md-2">
-    <%= f.label :year, "年度" %>
-    <%= f.select :year, TownblockStatistic.distinct.pluck(:year).sort.reverse, include_blank: true, selected: @year, class: "form-select" %>
-  </div>
-  <div class="col-md-2">
-    <%= f.label :prefecture_code, "都道府県" %>
-    <%= f.select :prefecture_code, @prefectures.pluck(:name, :code), include_blank: true, selected: @pref_code, class: "form-select", onchange: "this.form.submit();" %>
-  </div>
-  <div class="col-md-2">
-    <%= f.label :city_code, "市区町村" %>
-    <%= f.select :city_code, @cities.pluck(:name, :code), include_blank: true, selected: @city_code, class: "form-select" %>
-  </div>
-  <div class="col-md-2">
-    <%= f.label :sex, "性別" %>
-    <%= f.select :sex, [["男女合計",""],["男","M"],["女","F"]], include_blank: false, selected: @sex, class: "form-select" %>
-  </div>
-  <div class="col-md-2">
-    <%= f.label :age_group, "年齢階級" %>
-    <%= f.select :age_group, TownblockStatistic.distinct.pluck(:age_group), include_blank: true, selected: @age_group, class: "form-select" %>
-  </div>
-  <div class="col-md-2 align-self-end">
-    <%= f.submit "絞り込み", class: "btn btn-primary w-100" %>
-  </div>
+<% if @survey && @item %>
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><%= link_to "調査一覧", surveys_path %></li>
+      <li class="breadcrumb-item"><%= link_to @survey.title, survey_path(@survey) %></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= @item.name %> のデータ</li>
+    </ol>
+  </nav>
 <% end %>
 
-<table class="table table-bordered table-hover">
-  <thead class="table-light">
-    <tr>
-      <th>#</th>
-      <th>都道府県</th>
-      <th>市区町村</th>
-      <th>町丁・字</th>
-      <th>性別</th>
-      <th>年齢階級</th>
-      <th>人口</th>
-      <th>世帯数</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @townblock_statistics.each_with_index do |stat, idx| %>
-      <tr>
-        <td><%= idx + 1 %></td>
-        <td><%= stat.prefecture_name %></td>
-        <td><%= stat.city_name %></td>
-        <td><%= stat.townblock_name %></td>
-        <td><%= stat.sex == "M" ? "男" : stat.sex == "F" ? "女" : "合計" %></td>
-        <td><%= stat.age_group %></td>
-        <td><%= number_with_delimiter(stat.population) %></td>
-        <td><%= number_with_delimiter(stat.households) %></td>
-        <td><%= link_to "詳細", townblock_statistic_path(stat), class: "btn btn-sm btn-outline-secondary" %></td>
-      </tr>
+<div class="row mb-4">
+  <div class="col">
+    <h2>
+      <% if @survey && @item %>
+        <%= @survey.title %> <small class="text-muted">– <%= @item.name %></small>
+      <% else %>
+        小地域集計（基本単位区別，町丁・字別人口など）
+      <% end %>
+    </h2>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <%= form_with url: townblock_statistics_path, method: :get, local: true, class: "row g-3" do |f| %>
+      <%= hidden_field_tag :survey_id, params[:survey_id] %>
+      <%= hidden_field_tag :item_id,   params[:item_id]   %>
+
+      <div class="col-md-2">
+        <%= f.label :year, "年度", class: "form-label" %>
+        <%= f.select :year,
+              options_for_select([2020, 2019, 2018], @year),
+              { include_blank: "全て" },
+              { class: "form-select" } %>
+      </div>
+      <div class="col-md-2">
+        <%= f.label :prefecture_code, "都道府県", class: "form-label" %>
+        <%= f.select :prefecture_code,
+              options_from_collection_for_select(@prefectures, :code, :name, @pref_code),
+              { include_blank: "全て" },
+              { class: "form-select", onchange: "this.form.submit();" } %>
+      </div>
+      <div class="col-md-2">
+        <%= f.label :city_code, "市区町村", class: "form-label" %>
+        <%= f.select :city_code,
+              options_from_collection_for_select(@cities, :code, :name, @city_code),
+              { include_blank: "全て" },
+              { class: "form-select" } %>
+      </div>
+      <div class="col-md-2">
+        <%= f.label :sex, "性別", class: "form-label" %>
+        <%= f.select :sex,
+              options_for_select([["合計", "T"], ["男性", "M"], ["女性", "F"]], @sex),
+              { include_blank: "全て" },
+              { class: "form-select" } %>
+      </div>
+      <div class="col-md-2">
+        <%= f.label :age_group, "年齢階級", class: "form-label" %>
+        <%= f.select :age_group,
+              options_for_select(["全世代"], @age_group),
+              { include_blank: "全て" },
+              { class: "form-select" } %>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <%= f.submit "絞り込み", class: "btn btn-primary w-100" %>
+      </div>
     <% end %>
-  </tbody>
-</table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div style="max-height: 600px; overflow-y: auto;">
+      <table class="table table-hover table-bordered align-middle mb-0">
+        <thead class="table-light" style="position: sticky; top: 0; z-index: 10; background-color: #f8f9fa;">
+          <tr>
+            <th scope="col" style="width: 5%;">No</th>
+            <th scope="col">都道府県</th>
+            <th scope="col">市区町村</th>
+            <th scope="col">町丁・字</th>
+            <th scope="col" style="width: 8%;">性別</th>
+            <th scope="col" style="width: 10%;">年齢階級</th>
+            <th scope="col" style="width: 10%;">人口</th>
+            <th scope="col" style="width: 10%;">世帯数</th>
+            <th scope="col" style="width: 8%;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @townblock_statistics.each_with_index do |stat, idx| %>
+            <tr>
+              <td><%= ((@townblock_statistics.current_page - 1) * @townblock_statistics.limit_value) + idx + 1 %></td>
+              <td><%= stat.prefecture_name %></td>
+              <td><%= stat.city_name %></td>
+              <td><%= stat.townblock_name %></td>
+              <td>
+                <% if stat.sex == "M" %>
+                  男性
+                <% elsif stat.sex == "F" %>
+                  女性
+                <% else %>
+                  合計
+                <% end %>
+              </td>
+              <td><%= stat.age_group %></td>
+              <td><%= number_with_delimiter(stat.population) %></td>
+              <td><%= number_with_delimiter(stat.households) %></td>
+              <td>
+                <%= link_to "詳細",
+                            townblock_statistic_path(stat, request.query_parameters),
+                            class: "btn btn-sm btn-outline-secondary" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-end mt-4">
+  <%= paginate @townblock_statistics %>
+</div>

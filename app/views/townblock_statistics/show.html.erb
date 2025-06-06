@@ -1,17 +1,66 @@
-<h2>統計詳細</h2>
+<div class="row mb-4">
+  <div class="col">
+    <h2>統計データ詳細</h2>
+  </div>
+</div>
 
-<div class="card mb-3">
+<%# breadcrumbにしたい %>
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><%= link_to "調査一覧", surveys_path %></li>
+    <% if params[:survey_id] && params[:item_id] %>
+      <% survey = Survey.find(params[:survey_id]) %>
+      <li class="breadcrumb-item"><%= link_to survey.title, survey_path(survey) %></li>
+    <% end %>
+    <li class="breadcrumb-item"><%= link_to "統計一覧", townblock_statistics_path(request.query_parameters.except(:id)) %></li>
+    <li class="breadcrumb-item active" aria-current="page">詳細</li>
+  </ol>
+</nav>
+
+<div class="card shadow-sm mb-4">
   <div class="card-body">
-    <h5 class="card-title">
-      <%= @stat.townblock.city.prefecture.name %> / <%= @stat.townblock.city.name %> / <%= @stat.townblock.name %>
-    </h5>
-    <p class="card-text">
-      <strong>年度：</strong> <%= @stat.year %>年
-      <strong>性別：</strong> <%= @stat.sex == "M" ? "男" : @stat.sex == "F" ? "女" : "合計" %>
-      <strong>年齢：</strong> <%= @stat.age_group %><br>
-      <strong>人口：</strong> <%= number_with_delimiter(@stat.population) %>人
-      <strong>世帯数：</strong> <%= number_with_delimiter(@stat.households) %>世帯
-    </p>
-    <%= link_to "一覧に戻る", townblock_statistics_path, class: "btn btn-secondary" %>
+    <table class="table table-borderless">
+      <tr>
+        <th style="width: 15%;">都道府県:</th>
+        <td><%= @statistic.townblock.city.prefecture.name %></td>
+      </tr>
+      <tr>
+        <th>市区町村:</th>
+        <td><%= @statistic.townblock.city.name %></td>
+      </tr>
+      <tr>
+        <th>町丁・字:</th>
+        <td><%= @statistic.townblock.name %></td>
+      </tr>
+      <tr>
+        <th>年度:</th>
+        <td><%= @statistic.year %> 年</td>
+      </tr>
+      <tr>
+        <th>性別:</th>
+        <td>
+          <% if @statistic.sex == "M" %>
+            男性
+          <% elsif @statistic.sex == "F" %>
+            女性
+          <% else %>
+            合計
+          <% end %>
+        </td>
+      </tr>
+      <tr>
+        <th>年齢階級:</th>
+        <td><%= @statistic.age_group %></td>
+      </tr>
+      <tr>
+        <th>人口:</th>
+        <td><%= number_with_delimiter(@statistic.population) %></td>
+      </tr>
+      <tr>
+        <th>世帯数:</th>
+        <td><%= number_with_delimiter(@statistic.households) %></td>
+      </tr>
+    </table>
+    <%= link_to "一覧に戻る", townblock_statistics_path(request.query_parameters.except(:id)), class: "btn btn-outline-secondary mt-3" %>
   </div>
 </div>
