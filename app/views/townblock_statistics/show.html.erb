@@ -1,0 +1,17 @@
+<h2>統計詳細</h2>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h5 class="card-title">
+      <%= @stat.townblock.city.prefecture.name %> / <%= @stat.townblock.city.name %> / <%= @stat.townblock.name %>
+    </h5>
+    <p class="card-text">
+      <strong>年度：</strong> <%= @stat.year %>年
+      <strong>性別：</strong> <%= @stat.sex == "M" ? "男" : @stat.sex == "F" ? "女" : "合計" %>
+      <strong>年齢：</strong> <%= @stat.age_group %><br>
+      <strong>人口：</strong> <%= number_with_delimiter(@stat.population) %>人
+      <strong>世帯数：</strong> <%= number_with_delimiter(@stat.households) %>世帯
+    </p>
+    <%= link_to "一覧に戻る", townblock_statistics_path, class: "btn btn-secondary" %>
+  </div>
+</div>
