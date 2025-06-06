@@ -1,0 +1,58 @@
+<h2 class="mb-4">町丁・字別統計データ一覧</h2>
+
+<%= form_with(url: townblock_statistics_path, method: :get, local: true, class: "row g-3 mb-4") do |f| %>
+  <div class="col-md-2">
+    <%= f.label :year, "年度" %>
+    <%= f.select :year, TownblockStatistic.distinct.pluck(:year).sort.reverse, include_blank: true, selected: @year, class: "form-select" %>
+  </div>
+  <div class="col-md-2">
+    <%= f.label :prefecture_code, "都道府県" %>
+    <%= f.select :prefecture_code, @prefectures.pluck(:name, :code), include_blank: true, selected: @pref_code, class: "form-select", onchange: "this.form.submit();" %>
+  </div>
+  <div class="col-md-2">
+    <%= f.label :city_code, "市区町村" %>
+    <%= f.select :city_code, @cities.pluck(:name, :code), include_blank: true, selected: @city_code, class: "form-select" %>
+  </div>
+  <div class="col-md-2">
+    <%= f.label :sex, "性別" %>
+    <%= f.select :sex, [["男女合計",""],["男","M"],["女","F"]], include_blank: false, selected: @sex, class: "form-select" %>
+  </div>
+  <div class="col-md-2">
+    <%= f.label :age_group, "年齢階級" %>
+    <%= f.select :age_group, TownblockStatistic.distinct.pluck(:age_group), include_blank: true, selected: @age_group, class: "form-select" %>
+  </div>
+  <div class="col-md-2 align-self-end">
+    <%= f.submit "絞り込み", class: "btn btn-primary w-100" %>
+  </div>
+<% end %>
+
+<table class="table table-bordered table-hover">
+  <thead class="table-light">
+    <tr>
+      <th>#</th>
+      <th>都道府県</th>
+      <th>市区町村</th>
+      <th>町丁・字</th>
+      <th>性別</th>
+      <th>年齢階級</th>
+      <th>人口</th>
+      <th>世帯数</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @townblock_statistics.each_with_index do |stat, idx| %>
+      <tr>
+        <td><%= idx + 1 %></td>
+        <td><%= stat.prefecture_name %></td>
+        <td><%= stat.city_name %></td>
+        <td><%= stat.townblock_name %></td>
+        <td><%= stat.sex == "M" ? "男" : stat.sex == "F" ? "女" : "合計" %></td>
+        <td><%= stat.age_group %></td>
+        <td><%= number_with_delimiter(stat.population) %></td>
+        <td><%= number_with_delimiter(stat.households) %></td>
+        <td><%= link_to "詳細", townblock_statistic_path(stat), class: "btn btn-sm btn-outline-secondary" %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
