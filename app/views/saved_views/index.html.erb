@@ -1,0 +1,77 @@
+<div class="row mb-2">
+  <div class="col">
+    <h2>保存済み検索条件一覧</h2>
+    <p class="text-muted">よく使う絞り込み条件をここから呼び出せます。</p>
+  </div>
+</div>
+
+<% if @saved_views.any? %>
+  <table class="table table-hover table-bordered">
+    <thead class="table-light">
+      <tr>
+        <th scope="col" style="width: 40%;">保存済み検索条件名</th>
+        <th scope="col" style="width: 50%;">フィルタ内容</th>
+        <th scope="col" style="width: 10%;"></th>
+        <th scope="col" style="width: 10%;"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @saved_views.each do |sv| %>
+        <tr>
+          <td><%= sv.name %></td>
+          <td>
+            <% parsed = sv.parsed_filters %>
+            <% parsed.each do |k, v| %>
+              <% next if v.blank? %>
+
+              <%# TOOD: 辛い %>
+              <% label =
+                case k
+                when "survey_id"       then "調査ID"
+                when "item_id"         then "項目ID"
+                when "year"            then "年度"
+                when "prefecture_code" then "都道府県"
+                when "city_code"       then "市区町村"
+                when "sex"             then "性別"
+                when "age_group"       then "年齢階級"
+                else
+                  k.humanize
+                end %>
+
+              <%# TOOD: 辛い %>
+              <% display_value =
+                case k
+                when "prefecture_code"
+                  Prefecture.find_by(code: v)&.name || v
+                when "city_code"
+                  City.find_by(code: v)&.name || v
+                when "sex"
+                  { "T" => "合計", "M" => "男性", "F" => "女性" }[v] || v
+                else
+                  v
+                end %>
+
+              <span class="badge bg-secondary me-1">
+                <%= "#{label}=#{display_value}" %>
+              </span>
+            <% end %>
+          </td>
+          <td class="text-center">
+            <%= link_to "呼び出す", saved_view_path(sv), class: "btn btn-sm btn-success me-1" %>
+          </td>
+          <td class="text-center">
+            <%= button_to "削除",
+                          saved_view_path(sv),
+                          method: :delete,
+                          data: { confirm: "本当に「#{sv.name}」を削除しますか？", turbo: false },
+                          class: "btn btn-sm btn-outline-danger" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <div class="alert alert-info text-center">
+    保存済みの検索条件がまだありません。絞り込み条件を設定してから「新しい検索条件を保存」してください。
+  </div>
+<% end %>
