@@ -19,7 +19,7 @@
   </div>
 </div>
 
-<div class="row">
+<div class="row mb-4">
   <% @items.each_with_index do |item, idx| %>
     <div class="col-md-3 mb-3">
       <div class="card h-100 shadow-sm">
@@ -33,10 +33,18 @@
       </div>
     </div>
   <% end %>
-</div>
-
-<div class="row mt-4">
   <div class="col">
     <%= link_to "一覧に戻る", surveys_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-8">
+    <% @comments = @survey.comments.default_order %>
+    <%= render partial: "comments/comments", locals: {
+          comments:         @comments,
+          commentable_type: "Survey",
+          commentable_id:   @survey.id
+        } %>
   </div>
 </div>
